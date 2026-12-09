@@ -1,7 +1,7 @@
 import torch
 import numpy as np
-from torch.utils.data import DataLoader
-from torch.utils.data import Dataset
+ 
+from torch.utils.data import Dataset, DataLoader
 from datasets import load_dataset, ClassLabel
 
 
@@ -43,12 +43,12 @@ class ArabicDigitsDataset(Dataset):
 
         return image_tensor, label
 
+def get_data_loaders(batch_size=32):
 
-if __name__ == "__main__":
-
-    # Load dataset
+    # Load original dataset
     dataset = load_dataset("MagedSaeed/MADBase")
 
+    # Get original training data
     train_data = dataset["train"]
 
     # Convert labels to ClassLabel
@@ -60,32 +60,55 @@ if __name__ == "__main__":
         )
     )
 
-    # Split training and validation
+    # Split training data
     split_data = train_data.train_test_split(
         test_size=0.2,
         seed=42,
         stratify_by_column="label"
     )
 
+    # Create Dataset objects
     training_set = ArabicDigitsDataset(split_data["train"])
-    
+    validation_set = ArabicDigitsDataset(split_data["test"])
+    testing_set = ArabicDigitsDataset(dataset["test"])
+
+    # Create DataLoaders
     train_loader = DataLoader(
-    training_set,
-    batch_size=32,
-    shuffle=True
+        training_set,
+        batch_size=batch_size,
+        shuffle=True
     )
 
-    images, labels = next(iter(train_loader))
+    validation_loader = DataLoader(
+        validation_set,
+        batch_size=batch_size,
+        shuffle=False
+    )
 
-    print("\nBatch Images Shape:", images.shape)
-    print("Batch Labels Shape:", labels.shape)
-    # Get one sample
-    image, label = training_set[0]
+    test_loader = DataLoader(
+        testing_set,
+        batch_size=batch_size,
+        shuffle=False
+    )
 
-    print("Image Shape:", image.shape)
-    print("Image Data Type:", image.dtype)
+    return train_loader, validation_loader, test_loader
 
-    print("Label:", label)
+if __name__ == "__main__":
 
-    print("Minimum Pixel:", image.min().item())
-    print("Maximum Pixel:", image.max().item())
+    # Load DataLoaders
+    train_loader, validation_loader, test_loader = get_data_loaders(
+        batch_size=32
+    )
+
+    # Print dataset sizes
+    print("Training Samples:", len(train_loader.dataset))
+    print("Validation Samples:", len(validation_loader.dataset))
+    print("Testing Samples:", len(test_loader.dataset))
+
+    # Get one batch
+    train_images, train_labels = next(iter(train_loader))
+
+    # Print batch shapes
+    print("\nTraining Batch:")
+    print("Images:", train_images.shape)
+    print("Labels:", train_labels.shape)
