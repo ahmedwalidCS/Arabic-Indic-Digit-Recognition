@@ -102,8 +102,6 @@ Arabic-Indic-Digit-Recognition/
 │   ├── train_mobilenet.py
 │   └── compare_models.py
 │
-├── preprocessing/
-│
 ├── segmentation/
 │   ├── image_processing.py
 │   └── segment_number.py
